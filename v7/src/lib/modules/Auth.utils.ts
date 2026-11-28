@@ -19,21 +19,27 @@ export const getSessionServer = cache(async () => {
 });
 
 /** Cached per request, may refresh the token at the provider */
-export const getAccessTokenServer = cache(async () => {
+export const getAccessTokenDetailsServer = cache(async () => {
   // No session means no token; skip the call so better-auth doesn't throw a 401
   if (!(await getSessionServer())) return null;
 
   try {
-    const { accessToken } = await keycloakServerAuth.api.getAccessToken({
-      body: { useAccountCookie: true },
-      headers: await nextHeaders(),
-    });
-    return accessToken;
+    const { accessToken, accessTokenExpiresAt } =
+      await keycloakServerAuth.api.getAccessToken({
+        body: { useAccountCookie: true },
+        headers: await nextHeaders(),
+      });
+    return { accessToken, accessTokenExpiresAt };
   } catch (error) {
     console.error("Failed to get access token:", error);
     return null;
   }
 });
+
+/** Cached per request, may refresh the token at the provider */
+export const getAccessTokenServer = cache(
+  async () => (await getAccessTokenDetailsServer())?.accessToken ?? null,
+);
 
 /** Cached per request, the accounts (providers) linked to the signed in user */
 export const getAccountsServer = cache(async () => {

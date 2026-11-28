@@ -4,7 +4,10 @@ import dayjs from "dayjs";
 
 const GROEPSADMIN_API_URL =
   "https://groepsadmin.scoutsengidsenvlaanderen.be/groepsadmin/rest-ga";
-  
+
+const GROEPSADMIN_RETRIES = 2;
+const GROEPSADMIN_RETRY_DELAY_MS = 500;
+
 const requestGroepsadmin = async <T>(path: string, accessToken: string) => {
   const response = await fetch(GROEPSADMIN_API_URL + path, {
     headers: {
@@ -22,16 +25,29 @@ const requestGroepsadmin = async <T>(path: string, accessToken: string) => {
 };
 
 /**
- * Groepsadmin sometimes fails the first request right after a Keycloak
- * login, so a failed request is retried once. Returns `null` when it still fails
+ * Groepsadmin sometimes fails the first requests right after a Keycloak
+ * login, so a failed request is retried after a short delay. Returns `null`
+ * when it still fails
  */
-export const fetchGroepsadmin = <T = any>(path: string, accessToken: string) =>
-  requestGroepsadmin<T>(path, accessToken)
-    .catch(() => requestGroepsadmin<T>(path, accessToken))
-    .catch((error): null => {
+export const fetchGroepsadmin = async <T = any>(
+  path: string,
+  accessToken: string,
+  retries = GROEPSADMIN_RETRIES
+): Promise<T | null> => {
+  try {
+    return await requestGroepsadmin<T>(path, accessToken);
+  } catch (error) {
+    if (retries <= 0) {
       console.error("[auth]", error);
       return null;
-    });
+    }
+
+    await new Promise((resolve) =>
+      setTimeout(resolve, GROEPSADMIN_RETRY_DELAY_MS)
+    );
+    return fetchGroepsadmin<T>(path, accessToken, retries - 1);
+  }
+};
 
 export const compileGroepsadministratieMemberStatusFromProfile = (
   profile: GroepsadministratieMemberProfile

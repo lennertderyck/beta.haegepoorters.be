@@ -219,21 +219,18 @@ const getActiveLeadersPageFromAdminQuery = (offset: number) =>
     },
   )();
 
-/** The groepsadmin returns 50 members per page, so fetch pages until we have them all */
-export const getActiveLeadersFromAdminQuery = async () => {
-  const leaders: GroepsadministratieMember[] = [];
-
-  while (true) {
-    const response = await getActiveLeadersPageFromAdminQuery(leaders.length);
-    if (!response.ok) {
-      throw new Error(`Groepsadmin ledenlijst failed (${response.status})`);
-    }
-
-    const page = await response.json();
-    leaders.push(...(page.leden ?? []));
-
-    if (!page.leden?.length || leaders.length >= page.totaal) break;
+/** The groepsadmin returns 50 members per page, so fetch pages recursively until we have them all */
+export const getActiveLeadersFromAdminQuery = async (
+  offset = 0,
+): Promise<GroepsadministratieMember[]> => {
+  const response = await getActiveLeadersPageFromAdminQuery(offset);
+  if (!response.ok) {
+    throw new Error(`Groepsadmin ledenlijst failed (${response.status})`);
   }
 
-  return leaders;
+  const { leden = [], totaal } = await response.json();
+  const next = offset + leden.length;
+
+  if (!leden.length || next >= totaal) return leden;
+  return [...leden, ...(await getActiveLeadersFromAdminQuery(next))];
 };

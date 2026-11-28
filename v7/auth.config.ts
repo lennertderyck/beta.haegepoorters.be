@@ -59,14 +59,28 @@ export const OAUTH_PROVIDERS = [
           return;
         }
 
-        const [personData, groupLeaderData] = await Promise.all([
-          fetchGroepsadmin("/lid/profiel", accessToken.accessToken),
-          fetchGroepsadmin("/groep/leiding", accessToken.accessToken)
-        ]);
+        // Sequential on purpose: groepsadmin often fails the first requests
+        // right after login, the profile call warms it up for the next one
+        const personData = await fetchGroepsadmin(
+          "/lid/profiel",
+          accessToken.accessToken
+        );
 
         // Without a profile we can't build the user: returning null makes
         // better-auth redirect with `error=unable_to_get_user_info`
         if (!personData) return null;
+
+        const groupLeaderData = await fetchGroepsadmin(
+          "/groep/leiding",
+          accessToken.accessToken
+        );
+
+        if (!groupLeaderData) {
+          console.warn(
+            "[auth] /groep/leiding unavailable, leader capability not granted",
+            personData.id
+          );
+        }
 
         const memberStatus =
           compileGroepsadministratieMemberStatusFromProfile(personData);
