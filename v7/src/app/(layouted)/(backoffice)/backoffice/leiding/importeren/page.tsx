@@ -60,6 +60,9 @@ const Page: FC<PageProps<"/backoffice/leiding/importeren">> = async ({
                 <ImportListHeaderColumn className="align-bottom">
                   Naam
                 </ImportListHeaderColumn>
+                <ImportListHeaderColumn className="align-bottom">
+                  Functies in groepsadmin
+                </ImportListHeaderColumn>
                 <ImportListHeaderColumn>
                   <p>Voorgestelde functies</p>
                   <p className="font-normal font-serif text-lg">
@@ -87,6 +90,23 @@ const Page: FC<PageProps<"/backoffice/leiding/importeren">> = async ({
                         <p className="font-serif">
                           <>{importItem.groepsadministratieReference}</>
                         </p>
+                      </ImportListColumn>
+                      <ImportListColumn>
+                        {importItem.groepsadministratieFunctions.length > 0 ? (
+                          <ul>
+                            {importItem.groepsadministratieFunctions.map(
+                              (groepsadministratieFunction) => (
+                                <li key={groepsadministratieFunction}>
+                                  {groepsadministratieFunction}
+                                </li>
+                              ),
+                            )}
+                          </ul>
+                        ) : (
+                          <p className="text-neutral-500">
+                            Niet in groepsadmin
+                          </p>
+                        )}
                       </ImportListColumn>
                       <ImportListColumn>
                         <ImportListRoleSelect
