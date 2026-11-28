@@ -3,7 +3,7 @@ import Article, {
     ArticleDescription,
     ArticleHeader,
     ArticleHeaderContent,
-    ArticleTitle,
+    ArticleTitle
 } from "@/components/basics/Article/Article";
 import { getCmsRolesQuery } from "@/lib/server/queries/roles";
 import { FC } from "react";
@@ -14,11 +14,11 @@ import ImportList, {
     ImportListContent,
     ImportListHeader,
     ImportListHeaderColumn,
-    ImportListRow,
+    ImportListRow
 } from "./ImportList";
 import { getImportTypeFromImportItem } from "./ImportList.utils";
 import ImportListFormProvider, {
-    ImportListFormSubmit,
+    ImportListFormSubmit
 } from "./ImportListFormProvider";
 import ImportListRoleSelect from "./ImportListRoleSelect";
 
@@ -28,7 +28,7 @@ const STATUS_CONFIRM_VALUE = "bevestig";
 interface Props {}
 
 const Page: FC<PageProps<"/backoffice/leiding/importeren">> = async ({
-  searchParams,
+  searchParams
 }) => {
   const { [STATUS_SEARCH_PARAMETER_KEY]: statusParam } = await searchParams;
 
@@ -64,10 +64,8 @@ const Page: FC<PageProps<"/backoffice/leiding/importeren">> = async ({
                   Functies in groepsadmin
                 </ImportListHeaderColumn>
                 <ImportListHeaderColumn>
-                  <p>Voorgestelde functies</p>
-                  <p className="font-normal font-serif text-lg">
-                    Wijzig functies indien nodig.
-                  </p>
+                  <p>Functies op de site</p>
+                  <p className="font-normal">Wijzig functies indien nodig.</p>
                 </ImportListHeaderColumn>
               </ImportListHeader>
               <ImportListContent>
@@ -99,7 +97,7 @@ const Page: FC<PageProps<"/backoffice/leiding/importeren">> = async ({
                                 <li key={groepsadministratieFunction}>
                                   {groepsadministratieFunction}
                                 </li>
-                              ),
+                              )
                             )}
                           </ul>
                         ) : (
@@ -113,7 +111,7 @@ const Page: FC<PageProps<"/backoffice/leiding/importeren">> = async ({
                           name={fieldName}
                           roles={rolesResponse.map((role) => ({
                             label: role.label,
-                            value: role._id,
+                            value: role._id
                           }))}
                         />
                       </ImportListColumn>
