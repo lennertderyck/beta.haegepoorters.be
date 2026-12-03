@@ -1,3 +1,5 @@
+"use client";
+
 import Button from "@/components/basics/Button/Button";
 import { FC } from "react";
 import { useActivityContext } from "./ActivityForm.context";
