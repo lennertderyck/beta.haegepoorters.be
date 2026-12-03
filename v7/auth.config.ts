@@ -79,6 +79,8 @@ export const OAUTH_PROVIDERS = [
           accessToken.accessToken
         );
 
+        console.log("Group leader data:", groupLeaderData);
+
         if (!groupLeaderData) {
           console.warn(
             "[auth] /groep/leiding unavailable, leader capability not granted",
@@ -96,10 +98,11 @@ export const OAUTH_PROVIDERS = [
         const hasLeaderFunction = activeCodes.some((code) =>
           [...LEADER_FUNCTION_CODE, ...HEAD_LEADER_FUNCTION_CODE].includes(code)
         );
+
         // Fallback: groups the user is listed as leader of
         const isInLeaderGroup =
           groupLeaderData?.groepen?.some((groep: any) =>
-            SUPPPORTED_GROUP_IDS.includes(groep.id)
+            SUPPPORTED_GROUP_IDS.includes(groep.groepsnummer)
           ) ?? false;
         const isLeader = hasLeaderFunction || isInLeaderGroup;
         const isWebmaster =

@@ -19,7 +19,7 @@ export const LEADER_FUNCTION_CODE = [
   "JGVL",
   "AJGVL",
   "GVL",
-  "AGVL",
+  "AGVL"
 ];
 
 /**
