@@ -9,15 +9,17 @@ export const WEBMASTER_USER_ID = [
 export const SUPPPORTED_GROUP_IDS = [
   "O1306G" // Supported group number for Haegepoorters
 ];
-export const WEBMASTER_FUNCTION_CODE = ["WEBM"];
+export const WEBMASTER_FUNCTION_CODE = ["WEB"];
 export const HEAD_LEADER_FUNCTION_CODE = ["GRL", "AGRL"];
 export const LEADER_FUNCTION_CODE = [
-  "JGVL",
   "KPL",
+  "AKPL",
   "WPL",
   "AWPL",
   "JGVL",
-  "GVL"
+  "AJGVL",
+  "GVL",
+  "AGVL",
 ];
 
 /**

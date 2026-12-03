@@ -1,4 +1,6 @@
 import {
+    HEAD_LEADER_FUNCTION_CODE,
+    LEADER_FUNCTION_CODE,
     SUPPPORTED_GROUP_IDS,
     WEBMASTER_FUNCTION_CODE,
     WEBMASTER_USER_ID
@@ -54,6 +56,8 @@ export const OAUTH_PROVIDERS = [
         "https://login.scoutsengidsenvlaanderen.be/realms/scouts/.well-known/openid-configuration",
       scopes: ["openid", "email", "profile", "groepsadmin-full-access"],
       accessTokenExpiresIn: 300,
+      // Recompute capabilities on every sign-in, not only at sign-up
+      overrideUserInfo: true,
       getUserInfo: async (accessToken) => {
         if (!accessToken || !accessToken.accessToken) {
           return;
@@ -85,15 +89,22 @@ export const OAUTH_PROVIDERS = [
         const memberStatus =
           compileGroepsadministratieMemberStatusFromProfile(personData);
 
-        const isLeader =
+        // Active functions are already limited to the supported group(s)
+        const activeCodes = memberStatus.activeFunctions.map(
+          (functie) => functie.code
+        );
+        const hasLeaderFunction = activeCodes.some((code) =>
+          [...LEADER_FUNCTION_CODE, ...HEAD_LEADER_FUNCTION_CODE].includes(code)
+        );
+        // Fallback: groups the user is listed as leader of
+        const isInLeaderGroup =
           groupLeaderData?.groepen?.some((groep: any) =>
             SUPPPORTED_GROUP_IDS.includes(groep.id)
           ) ?? false;
+        const isLeader = hasLeaderFunction || isInLeaderGroup;
         const isWebmaster =
           WEBMASTER_USER_ID.includes(personData.id) ||
-          memberStatus.activeFunctions.some((functie: any) =>
-            WEBMASTER_FUNCTION_CODE.includes(functie.functieCode)
-          );
+          activeCodes.some((code) => WEBMASTER_FUNCTION_CODE.includes(code));
 
         const capabilities = [
           memberStatus.isMember && "registered",
@@ -105,6 +116,10 @@ export const OAUTH_PROVIDERS = [
         if (process.env.NODE_ENV !== "production") {
           console.log({
             ...memberStatus,
+            activeCodes,
+            groupLeaderData,
+            hasLeaderFunction,
+            isInLeaderGroup,
             isLeader,
             isWebmaster,
             capabilities
