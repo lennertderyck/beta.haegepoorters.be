@@ -234,7 +234,7 @@ export const CardFooter: FC<ComponentProps<"footer">> = ({
   return (
     <footer
       data-slot="card-footer"
-      className={cn("mt-auto pt-4", className)}
+      className={cn("mt-auto pt-3", className)}
       {...otherProps}
     />
   );

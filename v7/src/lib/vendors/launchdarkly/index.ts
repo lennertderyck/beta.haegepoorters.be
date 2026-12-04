@@ -67,8 +67,6 @@ export const getLaunchDarklyFlags = async (
       return null;
     }
 
-    console.log("[LaunchDarkly] evaluated flags:", parsed.data);
-
     return Object.fromEntries(
       Object.entries(parsed.data).map(([key, flag]) => [key, flag.value])
     );

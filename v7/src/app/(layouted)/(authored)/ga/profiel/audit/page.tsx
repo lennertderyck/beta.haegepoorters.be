@@ -9,6 +9,7 @@ import Article, {
 import Label from "@/components/basics/Label/Label";
 import { requireCapability } from "@/lib/auth/guards";
 import { AuthLoginProvider, createAuth } from "@/lib/modules/Auth";
+import { getPersonMembershipFromProfileQuery } from "@/lib/server/queries/person";
 import dayjs from "dayjs";
 import { FC, ReactNode } from "react";
 
@@ -35,7 +36,9 @@ const Page: FC = async () => {
   const auth = await createAuth();
 
   const user = auth.session?.user;
-  const memberId = await auth.memberId;
+  const membership = await getPersonMembershipFromProfileQuery().catch(
+    () => null
+  );
   const capabilities = auth.capabilities;
 
   return (
@@ -53,7 +56,7 @@ const Page: FC = async () => {
         <dl>
           <AuditRow label="Naam">{user?.name || "—"}</AuditRow>
           <AuditRow label="Lidnummer">
-            <code>{memberId ?? "Ophalen is mislukt"}</code>
+            <code>{membership?.memberIdentification ?? "Ophalen is mislukt"}</code>
           </AuditRow>
           <AuditRow label="Capabilities">
             {capabilities.length > 0 ? (

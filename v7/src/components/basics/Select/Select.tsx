@@ -113,7 +113,7 @@ export const SelectItem: FC<ComponentProps<typeof BaseSelect.Item>> = ({
     <BaseSelect.Item
       className={(state) =>
         cn(
-          "flex gap-2 p-3 cursor-pointer",
+          "flex items-center gap-2 p-3 cursor-pointer aria-selected:bg-neutral-100 lg:data-highlighted:bg-neutral-50 transition-colors duration-100",
           className instanceof Function ? className(state) : className
         )
       }
@@ -124,7 +124,7 @@ export const SelectItem: FC<ComponentProps<typeof BaseSelect.Item>> = ({
         render={(_props, state) => (
           <div>
             <Icon
-              name={state.selected ? "checkbox-line" : "checkbox-blank-line"}
+              name={state.selected ? "check-line" : "subtract-line"}
               className={cn({
                 ["text-stone-300"]: !state.selected
               })}

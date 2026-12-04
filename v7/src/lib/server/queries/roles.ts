@@ -10,10 +10,12 @@ export interface CmsRole {
     value: string;
   }[];
   order: number;
+  /** The group (tak) this role belongs to */
+  link?: { _ref: string };
 }
 
 export const getCmsRolesQuery = () => {
   return SANITY_CLIENT.fetch<CmsRole[]>(
-    '*[_type == "role"] | order(order asc)'
+    '*[_type == "role"] | order(order asc)',
   );
 };

@@ -78,7 +78,6 @@ const leadersFilter = {
       "d5f75e234fd17aae0150185cfd5f0006",
       "d5f75e2356ab1a450156b308a6e810d0",
       "d5f75b320b812440010b812554a3035d",
-      "d5f75e2356ab1a450156b30323a21093",
       "d5f75b320b812440010b812556e803ec",
       "d5f75e234dd16aa9014dd853f2c10004",
       "d5f75b320b812440010b812555d2039f",
@@ -196,22 +195,42 @@ export interface GroepsadministratieMember {
   [key: string]: any;
 }
 
-export const getActiveLeadersFromAdminQuery = AdminQueryFactory<{
+interface GroepsadministratieMemberPage {
   leden: GroepsadministratieMember[];
-}>(
-  "/ledenlijst/filter/stateless",
-  {},
-  {
-    method: "POST",
-    body: JSON.stringify(leadersFilter),
-    headers: {
-      accept: "application/json",
-      "accept-language": "nl,en-US;q=0.9,en;q=0.8",
-      "cache-control": "no-cache",
-      "content-type": "application/json",
-      pragma: "no-cache",
-      priority: "u=1, i",
-      responsetype: "arraybuffer",
+  totaal: number;
+}
+
+const getActiveLeadersPageFromAdminQuery = (offset: number) =>
+  AdminQueryFactory<GroepsadministratieMemberPage>(
+    "/ledenlijst/filter/stateless",
+    { offset: String(offset) },
+    {
+      method: "POST",
+      body: JSON.stringify(leadersFilter),
+      headers: {
+        accept: "application/json",
+        "accept-language": "nl,en-US;q=0.9,en;q=0.8",
+        "cache-control": "no-cache",
+        "content-type": "application/json",
+        pragma: "no-cache",
+        priority: "u=1, i",
+        responsetype: "arraybuffer",
+      },
     },
-  },
-);
+  )();
+
+/** The groepsadmin returns 50 members per page, so fetch pages recursively until we have them all */
+export const getActiveLeadersFromAdminQuery = async (
+  offset = 0,
+): Promise<GroepsadministratieMember[]> => {
+  const response = await getActiveLeadersPageFromAdminQuery(offset);
+  if (!response.ok) {
+    throw new Error(`Groepsadmin ledenlijst failed (${response.status})`);
+  }
+
+  const { leden = [], totaal } = await response.json();
+  const next = offset + leden.length;
+
+  if (!leden.length || next >= totaal) return leden;
+  return [...leden, ...(await getActiveLeadersFromAdminQuery(next))];
+};

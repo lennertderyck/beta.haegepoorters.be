@@ -2,11 +2,13 @@
 
 import { defineAction } from "@/lib/auth/action";
 import { requireCapability } from "@/lib/auth/guards";
+import { LEADER_FUNCTION_TRANSFORMS } from "@/lib/constants/admin";
+import { getGroups } from "@/lib/server/queries/groups";
 import {
     GroepsadministratieMember,
-    getActiveLeadersFromAdminQuery,
+    getActiveLeadersFromAdminQuery
 } from "@/lib/server/queries/leaders";
-import { getCmsRolesQuery } from "@/lib/server/queries/roles";
+import { CmsRole, getCmsRolesQuery } from "@/lib/server/queries/roles";
 import { getAllActiveStaff } from "@/lib/server/queries/staff";
 import { SANITY_CLIENT } from "@/lib/vendors/sanity/client";
 import { z } from "zod";
@@ -28,12 +30,34 @@ const getStaffImportActionFromAspects = (aspects: {
   return "none";
 };
 
+/** Not exported: every export of this "use server" file is a public endpoint */
+const applyLeaderFunctionTransforms = (functions: string[]) => {
+  return LEADER_FUNCTION_TRANSFORMS.reduce((result, { when, then }) => {
+    const matches = when.every((groepsadministratieFunction) =>
+      result.includes(groepsadministratieFunction)
+    );
+    if (!matches) return result;
+
+    return Array.from(
+      new Set([
+        ...result.filter(
+          (groepsadministratieFunction) =>
+            !when.includes(groepsadministratieFunction)
+        ),
+        ...then
+      ])
+    );
+  }, functions);
+};
+
 export interface StaffImportItem {
   groepsadministratieReference: string;
   leader: GroepsadministratieMember | null;
   staff: any | null;
   action: ReturnType<typeof getStaffImportActionFromAspects>;
   defaultImportRoles: Awaited<ReturnType<typeof getCmsRolesQuery>>;
+  /** Unique functions of this leader in the groepsadministratie */
+  groepsadministratieFunctions: string[];
   profile: {
     firstName: string;
     lastName: string;
@@ -43,10 +67,26 @@ export interface StaffImportItem {
 export const getStaffImportListQuery = async () => {
   await requireCapability("webmaster");
 
-  const activeLeadersResponse = await getActiveLeadersFromAdminQuery();
-  const activeLeaders = (await activeLeadersResponse.json()).leden || [];
-  const staff = await getAllActiveStaff();
-  const rolesResponse = await getCmsRolesQuery();
+  const [activeLeadersResponse, staff, rolesResponse, groups] =
+    await Promise.all([
+      await getActiveLeadersFromAdminQuery(),
+      await getAllActiveStaff(),
+      await getCmsRolesQuery(),
+      await getGroups()
+    ]);
+
+  const groupOrderById = new Map(
+    groups.map((group) => [group._id, group.order])
+  );
+
+  /** Roles follow the order of their group, roles without a group (e.g. Groepsleiding) use their own order */
+  const getRoleSortOrder = (role: CmsRole) =>
+    (role.link ? groupOrderById.get(role.link._ref) : undefined) ?? role.order;
+
+  const getImportItemSortOrder = (importItem: StaffImportItem) =>
+    importItem.defaultImportRoles.length === 0
+      ? Number.POSITIVE_INFINITY
+      : Math.min(...importItem.defaultImportRoles.map(getRoleSortOrder));
 
   /**
    * Gets all unique groepsadministratie references from both active leaders and staff (cms),
@@ -54,47 +94,57 @@ export const getStaffImportListQuery = async () => {
    */
   const uniqueGroepsadministratieReferences = Array.from(
     new Set([
-      ...activeLeaders.map(
+      ...activeLeadersResponse.map(
         (leader) =>
-          leader.waarden["be.vvksm.groepsadmin.model.column.LidNummerColumn"],
+          leader.waarden["be.vvksm.groepsadmin.model.column.LidNummerColumn"]
       ),
       ...staff
         .map((member) => member.groepsadministratieReference)
         .filter(
           (
-            groepsadministratieReference,
+            groepsadministratieReference
           ): groepsadministratieReference is string =>
-            !!groepsadministratieReference,
-        ),
-    ]),
+            !!groepsadministratieReference
+        )
+    ])
   );
 
   /**
    * Maps each unique groepsadministratie reference to a StaffImportItem,
    * determining the import type based on the presence of matching leader and staff entries.
    */
-  return uniqueGroepsadministratieReferences.map<StaffImportItem>(
+  const importList = uniqueGroepsadministratieReferences.map<StaffImportItem>(
     (reference) => {
       /** Some leaders can appear multiple times in the active leaders list if they have certain functions */
-      const matchingLeaders = activeLeaders.filter(
+      const matchingLeaders = activeLeadersResponse.filter(
         (leader) =>
           leader?.waarden[
             "be.vvksm.groepsadmin.model.column.LidNummerColumn"
-          ] === reference,
+          ] === reference
       );
       const matchingStaff = staff.find(
-        (member) => member.groepsadministratieReference === reference,
+        (member) => member.groepsadministratieReference === reference
       );
 
-      const leaderRoles =
-        matchingLeaders.length === 0
-          ? undefined
-          : matchingLeaders?.map(
-              (leader) =>
+      /** The functions column holds all functions of a member, e.g. "JGVL, Woudloperleiding" */
+      const leaderRoles = applyLeaderFunctionTransforms(
+        Array.from(
+          new Set(
+            matchingLeaders.flatMap((leader) =>
+              (
                 leader.waarden[
                   "be.vvksm.groepsadmin.model.column.VVKSMFunktiesColumn"
-                ],
-            );
+                ] ?? ""
+              )
+                .split(",")
+                .map((groepsadministratieFunction) =>
+                  groepsadministratieFunction.trim()
+                )
+                .filter(Boolean)
+            )
+          )
+        )
+      );
 
       const leader = matchingLeaders.length === 0 ? null : matchingLeaders[0];
 
@@ -113,21 +163,30 @@ export const getStaffImportListQuery = async () => {
         groepsadministratieReference: reference,
         leader,
         staff: matchingStaff,
+        groepsadministratieFunctions: leaderRoles,
         profile: {
           firstName,
-          lastName,
+          lastName
         },
         action: getStaffImportActionFromAspects({
           hasLeader: matchingLeaders?.length > 0,
-          hasStaff: Boolean(matchingStaff),
+          hasStaff: Boolean(matchingStaff)
         }),
         defaultImportRoles: rolesResponse.filter((role) =>
           role.groepsadministratieReference?.some((ref) =>
-            leaderRoles?.includes(ref.value),
-          ),
-        ),
+            leaderRoles?.includes(ref.value)
+          )
+        )
       };
-    },
+    }
+  );
+
+  /** Sort by the CMS group order, then by name */
+  return importList.sort(
+    (a, b) =>
+      getImportItemSortOrder(a) - getImportItemSortOrder(b) ||
+      a.profile.lastName.localeCompare(b.profile.lastName, "nl") ||
+      a.profile.firstName.localeCompare(b.profile.firstName, "nl")
   );
 };
 
@@ -136,11 +195,11 @@ const staffMutationBodySchema = z.object({
   firstName: z.string().trim().min(1).max(100),
   lastName: z.string().trim().min(1).max(100),
   groepsadministratieReference: z.string().min(1).max(50),
-  roles: z.array(z.string().min(1)),
+  roles: z.array(z.string().min(1))
 });
 
 const importStaffMutationSchema = z.object({
-  importData: z.array(staffMutationBodySchema),
+  importData: z.array(staffMutationBodySchema)
 });
 
 export type StaffMutationBody = z.infer<typeof staffMutationBodySchema>;
@@ -153,7 +212,7 @@ const assertDocumentsOfType = async (type: string, ids: string[]) => {
 
   const count = await SANITY_CLIENT.fetch<number>(
     "count(*[_type == $type && _id in $ids])",
-    { type, ids: uniqueIds },
+    { type, ids: uniqueIds }
   );
   if (count !== uniqueIds.length) {
     throw new Error(`Not all ids are ${type} documents`);
@@ -165,11 +224,11 @@ export const importStaffMutation = defineAction(
   async (mutations) => {
     await assertDocumentsOfType(
       "staff",
-      mutations.importData.flatMap(({ id }) => (id ? [id] : [])),
+      mutations.importData.flatMap(({ id }) => (id ? [id] : []))
     );
     await assertDocumentsOfType(
       "role",
-      mutations.importData.flatMap(({ roles }) => roles),
+      mutations.importData.flatMap(({ roles }) => roles)
     );
 
     const tx = SANITY_CLIENT.transaction();
@@ -184,7 +243,7 @@ export const importStaffMutation = defineAction(
           return {
             _key: Math.random().toString(36).slice(2, 12),
             _ref: roleId,
-            _type: "reference",
+            _type: "reference"
           };
         });
 
@@ -192,26 +251,26 @@ export const importStaffMutation = defineAction(
           tx.patch(id, {
             set: {
               ...mutation,
-              roles: rolesWithReferences,
-            },
+              roles: rolesWithReferences
+            }
           });
         else {
           tx.create({
             _type: "staff",
             ...mutation,
-            roles: rolesWithReferences,
+            roles: rolesWithReferences
           });
         }
       }
     });
 
     return await tx.commit();
-  },
+  }
 );
 
 export const clearAllStaffMutation = defineAction(
   { capabilities: ["webmaster"], input: z.void() },
   async () => {
     await SANITY_CLIENT.delete({ query: '*[_type == "staff"]' });
-  },
+  }
 );
