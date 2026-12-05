@@ -14,10 +14,12 @@ import { FC, ReactNode } from "react";
 
 interface ActivitiesTimelineItemProps {
   activity: Activity;
+  descriptionClassName?: string;
 }
 
 export const ActivitiesTimelineItem: FC<ActivitiesTimelineItemProps> = ({
-  activity
+  activity,
+  descriptionClassName
 }) => {
   const meta = ACTIVITY_TYPES.find((type) => type.name === activity.type);
   const isMultiday = meta?.isMultiDay || false;
@@ -35,7 +37,7 @@ export const ActivitiesTimelineItem: FC<ActivitiesTimelineItemProps> = ({
           )}
         </TimelineItemTime>
         <TimelineItemTitle>{composeActivityTitle(activity)}</TimelineItemTitle>
-        <TimelineItemDescription>{activity.body}</TimelineItemDescription>
+        <TimelineItemDescription className={descriptionClassName}>{activity.body}</TimelineItemDescription>
       </TimelineItemContent>
     </TimelineItem>
   );

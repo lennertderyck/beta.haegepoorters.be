@@ -25,6 +25,7 @@
     "class-variance-authority": "^0.7.1",
     "cloudflare": "^7.3.0",
     "clsx": "^2.1.1",
+    "cookies-next": "^6.2.0",
     "dayjs": "^1.11.23",
     "jsbarcode": "^3.12.3",
     "next": "16.2.12",
