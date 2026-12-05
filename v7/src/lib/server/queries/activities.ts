@@ -204,6 +204,29 @@ export const getActivitiesPreviewForNextWeek = async () => {
   );
 };
 
+export const getUpcomingActivitiesForGroupByAbbr = async (
+  groupAbbr: string,
+  limit = 3
+) => {
+  return await SANITY_CLIENT.fetch<Activity[]>(
+    `
+  *[
+    _type == "activity" &&
+    references(select(
+      $groupAbbr == "grp" => "cdefbfe0-1fc9-4b09-8857-443aafe5773e",
+      *[_type == "group" && abbr == $groupAbbr][0]._id
+    )) &&
+    startDate >= $startDate
+  ] | order(startDate asc)[0...$limit]
+  `,
+    {
+      groupAbbr,
+      startDate: dayjs().startOf("week"),
+      limit
+    }
+  );
+};
+
 export const getActivitiesPreviewForNextWeekGroupedByDate = async () => {
   const response = await getActivitiesPreviewForNextWeek();
 
