@@ -106,7 +106,7 @@ export const SelectContent: FC<ComponentProps<typeof BaseSelect.Popup>> = ({
 
 export const SelectItem: FC<
   ComponentProps<typeof BaseSelect.Item> & {
-    /** Shows a spinner instead of the check mark when this item is selected. */
+    /** Shows a shimmer on this item while it's selected. */
     pending?: boolean;
   }
 > = ({ children, className, pending = false, ...otherProps }) => {
@@ -115,6 +115,10 @@ export const SelectItem: FC<
       className={(state) =>
         cn(
           "flex items-center gap-2 p-3 cursor-pointer aria-selected:bg-neutral-100 lg:data-highlighted:bg-neutral-50 transition-colors duration-100",
+          {
+            "relative overflow-hidden before:absolute before:inset-0 before:pointer-events-none before:bg-linear-to-r before:from-transparent before:via-white/80 before:to-transparent before:animate-shimmer motion-reduce:before:animate-none":
+              state.selected && pending,
+          },
           className instanceof Function ? className(state) : className,
         )
       }
@@ -125,17 +129,8 @@ export const SelectItem: FC<
         render={(_props, state) => (
           <div aria-busy={state.selected && pending ? true : undefined}>
             <Icon
-              name={
-                state.selected
-                  ? pending
-                    ? "loader-2-line"
-                    : "check-line"
-                  : "subtract-line"
-              }
-              className={cn({
-                "text-stone-300": !state.selected,
-                "animate-spin": state.selected && pending,
-              })}
+              name={state.selected ? "check-line" : "subtract-line"}
+              className={cn({ "text-stone-300": !state.selected })}
             />
           </div>
         )}

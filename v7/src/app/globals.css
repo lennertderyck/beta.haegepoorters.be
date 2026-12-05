@@ -30,6 +30,17 @@
 @theme {
   --animate-collapsible-down: collapsible-down 0.2s ease-out;
   --animate-collapsible-up: collapsible-up 0.2s ease-out;
+  --animate-shimmer: shimmer 1s ease-in-out infinite;
+
+  /* Slides an overlay (e.g. a before: gradient) across its parent, left to right */
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
 
   @keyframes collapsible-down {
     from {
