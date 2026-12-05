@@ -1,9 +1,9 @@
 "use client";
 
+import { Select as BaseSelect } from "@base-ui/react/select";
+import type { ComponentProps, FC } from "react";
 import Icon from "@/components/basics/Icon/Icon";
 import { cn } from "@/lib/utils/composers";
-import { Select as BaseSelect } from "@base-ui/react/select";
-import { ComponentProps, FC } from "react";
 
 /**
  * @example
@@ -47,7 +47,7 @@ export const SelectTrigger: FC<ComponentProps<typeof BaseSelect.Trigger>> = ({
       className={(state) =>
         cn(
           "flex items-center justify-between border border-stone-200 px-3 py-2 w-full",
-          className instanceof Function ? className(state) : className
+          className instanceof Function ? className(state) : className,
         )
       }
       {...otherProps}
@@ -70,7 +70,7 @@ export const SelectValue: FC<ComponentProps<typeof BaseSelect.Value>> = ({
       className={(state) =>
         cn(
           "text-nowrap",
-          className instanceof Function ? className(state) : className
+          className instanceof Function ? className(state) : className,
         )
       }
       {...otherProps}
@@ -92,7 +92,7 @@ export const SelectContent: FC<ComponentProps<typeof BaseSelect.Popup>> = ({
           className={(state) =>
             cn(
               "bg-white border border-stone-200 shadow-xl w-(--anchor-width) origin-(--transform-origin)",
-              className instanceof Function ? className(state) : className
+              className instanceof Function ? className(state) : className,
             )
           }
           {...otherProps}
@@ -104,17 +104,18 @@ export const SelectContent: FC<ComponentProps<typeof BaseSelect.Popup>> = ({
   );
 };
 
-export const SelectItem: FC<ComponentProps<typeof BaseSelect.Item>> = ({
-  children,
-  className,
-  ...otherProps
-}) => {
+export const SelectItem: FC<
+  ComponentProps<typeof BaseSelect.Item> & {
+    /** Shows a spinner instead of the check mark when this item is selected. */
+    pending?: boolean;
+  }
+> = ({ children, className, pending = false, ...otherProps }) => {
   return (
     <BaseSelect.Item
       className={(state) =>
         cn(
           "flex items-center gap-2 p-3 cursor-pointer aria-selected:bg-neutral-100 lg:data-highlighted:bg-neutral-50 transition-colors duration-100",
-          className instanceof Function ? className(state) : className
+          className instanceof Function ? className(state) : className,
         )
       }
       {...otherProps}
@@ -122,11 +123,18 @@ export const SelectItem: FC<ComponentProps<typeof BaseSelect.Item>> = ({
       <BaseSelect.ItemIndicator
         keepMounted
         render={(_props, state) => (
-          <div>
+          <div aria-busy={state.selected && pending ? true : undefined}>
             <Icon
-              name={state.selected ? "check-line" : "subtract-line"}
+              name={
+                state.selected
+                  ? pending
+                    ? "loader-2-line"
+                    : "check-line"
+                  : "subtract-line"
+              }
               className={cn({
-                ["text-stone-300"]: !state.selected
+                "text-stone-300": !state.selected,
+                "animate-spin": state.selected && pending,
               })}
             />
           </div>
