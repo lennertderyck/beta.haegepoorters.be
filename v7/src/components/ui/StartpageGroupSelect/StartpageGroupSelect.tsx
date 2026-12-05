@@ -16,7 +16,6 @@ import { useDeleteCookie, useSetCookie } from "cookies-next/client";
 import { useRouter } from "next/navigation";
 import {
     type FC,
-    useEffect,
     useOptimistic,
     useRef,
     useState,
@@ -41,57 +40,34 @@ const StartpageGroupSelect: FC<Props> = ({
 }) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [optimisticAbbr, setOptimisticAbbr] = useOptimistic(selectedGroupAbbr);
+  const keepOpenRef = useRef(false);
   const [open, setOpen] = useState(false);
-  // Set when an item press starts a refresh, so the popup stays open until it's done
-  const keepOpenUntilRefreshedRef = useRef(false);
   // While loading: the group whose label the trigger keeps showing. undefined when idle.
   const [settlingFromAbbr, setSettlingFromAbbr] = useState<
     string | null | undefined
   >(undefined);
-  const loadingStartedAtRef = useRef(0);
   const setCookie = useSetCookie();
   const deleteCookie = useDeleteCookie();
+
+  const [optimisticAbbr, setOptimisticAbbr] = useOptimistic(selectedGroupAbbr);
 
   const isLoading = isPending || settlingFromAbbr !== undefined;
   const labelAbbr =
     settlingFromAbbr !== undefined ? settlingFromAbbr : selectedGroupAbbr;
-
-  useEffect(() => {
-    if (isPending || !keepOpenUntilRefreshedRef.current) return;
-
-    const elapsed = Date.now() - loadingStartedAtRef.current;
-    const timeout = setTimeout(
-      () => {
-        keepOpenUntilRefreshedRef.current = false;
-        setSettlingFromAbbr(undefined);
-        setOpen(false);
-      },
-      Math.max(0, MIN_LOADING_MS - elapsed),
-    );
-    return () => clearTimeout(timeout);
-  }, [isPending]);
 
   const handleOpenChange = (
     nextOpen: boolean,
     details: SelectRootChangeEventDetails,
   ) => {
     // Base UI calls onValueChange before closing on item press
-    if (
-      !nextOpen &&
-      details.reason === "item-press" &&
-      keepOpenUntilRefreshedRef.current
-    ) {
-      return;
-    }
+    if (!nextOpen && details.reason === "item-press" && keepOpenRef.current) return;
     setOpen(nextOpen);
   };
 
   const handleValueChange = (abbr: string | null) => {
-    if (abbr === optimisticAbbr) return;
+    if (abbr === selectedGroupAbbr) return;
 
-    keepOpenUntilRefreshedRef.current = true;
-    loadingStartedAtRef.current = Date.now();
+    keepOpenRef.current = true;
     // Keep the label of the group currently on screen, also on a reselect mid-load
     setSettlingFromAbbr((current) =>
       current !== undefined ? current : selectedGroupAbbr,
@@ -107,15 +83,21 @@ const StartpageGroupSelect: FC<Props> = ({
       deleteCookie(STARTPAGE_GROUP_COOKIE, { path: "/" });
     }
 
-    startTransition(() => {
+    startTransition(async () => {
       setOptimisticAbbr(abbr);
-      router.refresh();
+      await Promise.all([
+        router.refresh(),
+        new Promise<void>((resolve) => setTimeout(resolve, MIN_LOADING_MS)),
+      ]);
+      keepOpenRef.current = false;
+      setSettlingFromAbbr(undefined);
+      setOpen(false);
     });
   };
 
   return (
     <Select<string | null>
-      value={optimisticAbbr}
+      value={selectedGroupAbbr}
       onValueChange={handleValueChange}
       open={open}
       onOpenChange={handleOpenChange}
@@ -142,11 +124,11 @@ const StartpageGroupSelect: FC<Props> = ({
         </SelectTrigger>
       </SectionTitle>
       <SelectContent className="min-w-48">
-        <SelectItem value={null} pending={isLoading}>
+        <SelectItem value={null} pending={isLoading && optimisticAbbr === null}>
           {ALL_GROUPS_LABEL}
         </SelectItem>
         {groups.map((group) => (
-          <SelectItem key={group._id} value={group.abbr} pending={isLoading}>
+          <SelectItem key={group._id} value={group.abbr} pending={isLoading && optimisticAbbr === group.abbr}>
             {group.name}
           </SelectItem>
         ))}
