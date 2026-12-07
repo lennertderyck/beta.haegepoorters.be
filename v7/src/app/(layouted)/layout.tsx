@@ -162,7 +162,7 @@ const Layout: FC<LayoutProps<"/">> = async ({ children }) => {
                   <CardTitle>{notice.title}</CardTitle>
                   <CardSubtitle>{notice.description}</CardSubtitle>
                 </CardHeader>
-                <CardFooter>
+                {(notice.actions || [])?.length > 0 && <CardFooter>
                   {notice.actions?.map((action) => (
                     <Button key={action._key} asChild variant="tertiary">
                       <Link
@@ -173,7 +173,7 @@ const Layout: FC<LayoutProps<"/">> = async ({ children }) => {
                       </Link>
                     </Button>
                   ))}
-                </CardFooter>
+                </CardFooter>}
               </CardContent>
             </Card>
           ))}
