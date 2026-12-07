@@ -2,6 +2,8 @@ export const DEFAULT_SELECTED_ACTIVITIES_GROUP = "kap";
 
 export const STARTPAGE_GROUP_COOKIE = "startpage-group";
 
+export const DISMISSED_NOTICES_COOKIE = "dismissed-notices";
+
 export const ACTIVITY_TYPES = [
   {
     name: "default",

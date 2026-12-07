@@ -1,6 +1,8 @@
 import { LOGO_HAEGEPOORTERS_WHITE } from "@/assets";
+import Button from "@/components/basics/Button/Button";
 import Card, {
     CardContent,
+    CardFooter,
     CardHeader,
     CardSubtitle,
     CardTitle
@@ -11,10 +13,14 @@ import RootNavigation from "@/components/ui/RootNavigation/RootNavigation";
 import { RootNavigationItemProps } from "@/components/ui/RootNavigation/RootNavigation.types";
 import RootNavigationAccountButton from "@/components/ui/RootNavigation/RootNavigationAccountButton";
 import RootNavigationMenu from "@/components/ui/RootNavigation/RootNavigationMenu";
+import { DISMISSED_NOTICES_COOKIE } from "@/lib/constants/constants";
 import { createAuth } from "@/lib/modules/Auth";
 import Feature from "@/lib/modules/Feature/Feature";
+import { getNotices } from "@/lib/server/queries/notices";
 import dayjs from "dayjs";
+import { cookies } from "next/headers";
 import Image from "next/image";
+import Link from "next/link";
 import { FC } from "react";
 import { OAUTH_PROVIDERS } from "../../../auth.config";
 
@@ -59,6 +65,12 @@ const Layout: FC<LayoutProps<"/">> = async ({ children }) => {
     Feature.get("membership-card"),
     createAuth()
   ]);
+  
+  const cookieStore = await cookies();
+  const dismissedNoticeIds = cookieStore.get(DISMISSED_NOTICES_COOKIE)?.value
+  const notices = (await getNotices()).filter(
+    (notice) => !dismissedNoticeIds?.includes(notice._id)
+  );
 
   const isAuthenticated = auth.isAuthenticated;
   const session = auth.session;
@@ -140,6 +152,32 @@ const Layout: FC<LayoutProps<"/">> = async ({ children }) => {
             </div>
           )}
         </header>
+      )}
+      {notices.length > 0 && (
+        <div >
+          {notices.map((notice) => (
+            <Card key={notice._id} density="compact" className="mb-4">
+              <CardContent className="p-8">
+                <CardHeader>
+                  <CardTitle>{notice.title}</CardTitle>
+                  <CardSubtitle>{notice.description}</CardSubtitle>
+                </CardHeader>
+                <CardFooter>
+                  {notice.actions?.map((action) => (
+                    <Button key={action._key} asChild variant="tertiary">
+                      <Link
+                        href={`/api/notices/dismiss/${encodeURIComponent(notice._id)}?action=${encodeURIComponent(action._key)}`}
+                        prefetch={false}
+                      >
+                        {action.label}
+                      </Link>
+                    </Button>
+                  ))}
+                </CardFooter>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       )}
       {children}
       <Footer />
