@@ -1,9 +1,14 @@
 "use client";
 
+import Icon, { IconName } from "@/components/basics/Icon/Icon";
+import { cn } from "@/lib/utils/composers";
 import { Select as BaseSelect } from "@base-ui/react/select";
 import type { ComponentProps, FC } from "react";
-import Icon from "@/components/basics/Icon/Icon";
-import { cn } from "@/lib/utils/composers";
+import { createContext, use } from "react";
+
+const SelectContext = createContext<{ multiple: boolean } | undefined>(
+  undefined,
+);
 
 /**
  * @example
@@ -18,7 +23,13 @@ import { cn } from "@/lib/utils/composers";
  *   </SelectContent>
  * </Select>
  */
-export const Select = BaseSelect.Root;
+export const Select = <Value, Multiple extends boolean | undefined = false>(
+  props: BaseSelect.Root.Props<Value, Multiple>,
+) => (
+  <SelectContext value={{ multiple: !!props.multiple }}>
+    <BaseSelect.Root {...props} />
+  </SelectContext>
+);
 
 export const SelectLabel: FC<ComponentProps<typeof BaseSelect.Label>> = ({
   children,
@@ -110,6 +121,12 @@ export const SelectItem: FC<
     pending?: boolean;
   }
 > = ({ children, className, pending = false, ...otherProps }) => {
+  const context = use(SelectContext);
+  const isMultiple = context?.multiple || false;
+
+  const iconSelected = "check-line";
+  const iconUnselected: IconName = isMultiple ? "add-line" : "subtract-line";
+
   return (
     <BaseSelect.Item
       className={(state) =>
@@ -129,8 +146,10 @@ export const SelectItem: FC<
         render={(_props, state) => (
           <div aria-busy={pending ? true : undefined}>
             <Icon
-              name={state.selected ? "check-line" : "subtract-line"}
-              className={cn({ "text-stone-300": !state.selected })}
+              name={state.selected ? iconSelected : iconUnselected}
+              className={cn({
+                "text-stone-300": !state.selected,
+              })}
             />
           </div>
         )}

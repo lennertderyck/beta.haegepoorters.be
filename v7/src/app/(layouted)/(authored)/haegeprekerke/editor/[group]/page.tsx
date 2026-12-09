@@ -3,7 +3,7 @@ import Article, {
     ArticleHeader,
     ArticleHeaderContent,
     ArticleSupertitle,
-    ArticleTitle
+    ArticleTitle,
 } from "@/components/basics/Article/Article";
 import Button from "@/components/basics/Button/Button";
 import Icon from "@/components/basics/Icon/Icon";
@@ -13,17 +13,17 @@ import {
     TimelineItemContent,
     TimelineItemDescription,
     TimelineItemTime,
-    TimelineItemTitle
+    TimelineItemTitle,
 } from "@/components/elements/Timeline/ActivityTimeline";
 import ActivitiesTimeline from "@/components/ui/ActivitiesTimeline/ActivitiesTimeline";
 import { DEFAULT_SELECTED_ACTIVITIES_GROUP } from "@/lib/constants/constants";
 import {
     getActivitiesForDateRangeAndGroupByAbbr,
-    getActivityGroupByIdentifier
+    getActivityGroupByIdentifier,
 } from "@/lib/server/queries/activities";
 import dayjs from "dayjs";
 import Link from "next/link";
-import { FC } from "react";
+import type { FC } from "react";
 import ScrollIntoView from "./ScrollIntoView/ ScrollIntoView";
 
 const MAX_PERIOD_MONTHS = 5;
@@ -31,7 +31,7 @@ const DEFAULT_SELECTED_GROUP = DEFAULT_SELECTED_ACTIVITIES_GROUP;
 
 const Page: FC<PageProps<"/haegeprekerke/editor/[group]">> = async ({
   params,
-  searchParams
+  searchParams,
 }) => {
   const { group } = await params;
   const {
@@ -41,26 +41,26 @@ const Page: FC<PageProps<"/haegeprekerke/editor/[group]">> = async ({
      */
     van,
     tot,
-    activiteit // ID of a specific activity
+    activiteit, // ID of a specific activity
   } = await searchParams;
 
   const selectedMonth = (
-    referentie ? dayjs(String(referentie)) : dayjs()
+    referentie ? dayjs(String(referentie), "DD-MM-YYYY") : dayjs()
   ).startOf("month");
 
   const isReferenceInRange = selectedMonth.isBetween(
-    dayjs(String(van)).startOf("month"),
-    dayjs(String(tot)).startOf("month"),
+    dayjs(String(van), "DD-MM-YYYY").startOf("month"),
+    dayjs(String(tot), "DD-MM-YYYY").startOf("month"),
     "month",
-    "[]"
+    "[]",
   );
 
-  const periodStartParameter = (van ? dayjs(String(van)) : dayjs()).startOf(
-    "month"
-  );
+  const periodStartParameter = (
+    van ? dayjs(String(van), "DD-MM-YYYY") : dayjs()
+  ).startOf("month");
 
   const periodEndParameter = tot
-    ? dayjs(String(tot)).endOf("month")
+    ? dayjs(String(tot), "DD-MM-YYYY").endOf("month")
     : periodStartParameter.add(MAX_PERIOD_MONTHS - 1, "month").endOf("month");
 
   const periodMaxEnd = periodStartParameter
@@ -71,7 +71,7 @@ const Page: FC<PageProps<"/haegeprekerke/editor/[group]">> = async ({
     periodStartParameter,
     periodMaxEnd,
     "month",
-    "[]"
+    "[]",
   );
 
   const periodStart = periodStartParameter;
@@ -82,16 +82,16 @@ const Page: FC<PageProps<"/haegeprekerke/editor/[group]">> = async ({
   const periodLength = periodEnd.diff(periodStart, "month") + 1;
 
   const monthList = Array.from({ length: periodLength }, (_, i) =>
-    periodStartParameter.add(i, "month")
+    periodStartParameter.add(i, "month"),
   );
 
   const groupResponse = await getActivityGroupByIdentifier(group);
   const activitiesResponse = await getActivitiesForDateRangeAndGroupByAbbr(
     {
       start: selectedMonth.startOf("month").toDate(),
-      end: selectedMonth.endOf("month").toDate()
+      end: selectedMonth.endOf("month").toDate(),
     },
-    group
+    group,
   );
 
   const activitiesForGroup = activitiesResponse?.activities ?? null;
@@ -110,9 +110,9 @@ const Page: FC<PageProps<"/haegeprekerke/editor/[group]">> = async ({
                 href={{
                   pathname: `/haegeprekerke/editor/${group}/toevoegen`,
                   query: {
-                    van: periodStartParameter.format("YYYY-MM-DD"),
-                    tot: periodEndParameter.format("YYYY-MM-DD")
-                  }
+                    van: periodStartParameter.format("DD-MM-YYYY"),
+                    tot: periodEndParameter.format("DD-MM-YYYY"),
+                  },
                 }}
               >
                 Activiteit toevoegen
@@ -135,10 +135,10 @@ const Page: FC<PageProps<"/haegeprekerke/editor/[group]">> = async ({
                     href={{
                       pathname: `/haegeprekerke/editor/${group}`,
                       query: {
-                        referentie: month.format("YYYY-MM-DD"),
-                        van: periodStartParameter.format("YYYY-MM-DD"),
-                        tot: periodEndParameter.format("YYYY-MM-DD")
-                      }
+                        referentie: month.format("DD-MM-YYYY"),
+                        van: periodStartParameter.format("DD-MM-YYYY"),
+                        tot: periodEndParameter.format("DD-MM-YYYY"),
+                      },
                     }}
                   >
                     {month.format("MMMM 'YY")}
@@ -171,7 +171,7 @@ const Page: FC<PageProps<"/haegeprekerke/editor/[group]">> = async ({
                 >
                   <Link
                     href={{
-                      pathname: `/haegeprekerke/editor/${group}/${activity._id}/bewerken`
+                      pathname: `/haegeprekerke/editor/${group}/${activity._id}/bewerken`,
                     }}
                   >
                     <TimelineItem

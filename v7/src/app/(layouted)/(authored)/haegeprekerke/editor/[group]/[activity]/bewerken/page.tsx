@@ -2,19 +2,19 @@ import Article, {
     ArticleContent,
     ArticleHeader,
     ArticleHeaderContent,
-    ArticleTitle
+    ArticleTitle,
 } from "@/components/basics/Article/Article";
 import ActivityForm, {
-    ActivityFormSubmitState
+    type ActivityFormSubmitState,
 } from "@/components/ui/ActivityForm/ActivityForm";
 import { requireCapability } from "@/lib/auth/guards";
 import {
     activityInputSchema,
     getActivityById,
-    updateActivityMutation
+    updateActivityMutation,
 } from "@/lib/server/queries/activities";
 import { redirect } from "next/navigation";
-import { FC } from "react";
+import type { FC } from "react";
 import ActivityDeleteButton from "./ActivityDeleteButton";
 
 const Page: FC<
@@ -36,14 +36,14 @@ const Page: FC<
     try {
       await updateActivityMutation(activityParam, {
         ...input,
-        group: groupId || activity.group._ref
+        group: groupId || activity.group._ref,
       });
     } catch (error) {
       console.log({ error });
     }
 
     redirect(
-      `/haegeprekerke/editor/${group}?status=success&activiteit=${activityParam}`
+      `/haegeprekerke/editor/${group}?status=success&activiteit=${activityParam}`,
     );
   };
 
@@ -68,7 +68,7 @@ const Page: FC<
             endDate: activity.endDate,
             body: activity.body,
             type: activity.type,
-            groupId: activity.group._ref ?? null
+            groupId: activity.group._ref ?? null,
           }}
         />
       </ArticleContent>
