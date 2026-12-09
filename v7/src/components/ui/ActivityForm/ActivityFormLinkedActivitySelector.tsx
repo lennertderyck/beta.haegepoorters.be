@@ -3,7 +3,7 @@
 import Button from "@/components/basics/Button/Button";
 import {
     Collapsible,
-    CollapsibleContent
+    CollapsibleContent,
 } from "@/components/basics/Collapsible/Collapsible";
 import Field, { FieldLabel } from "@/components/basics/Field/Field";
 import Icon from "@/components/basics/Icon/Icon";
@@ -12,12 +12,12 @@ import ActivitySchedule, {
     ActivityScheduleItem,
     ActivityScheduleItemTitle,
     ActivityScheduleList,
-    ActivityScheduleTime
+    ActivityScheduleTime,
 } from "@/components/elements/ActivitySchedule/ActivitySchedule";
-import { type Activity } from "@/lib/server/queries/activities";
+import type { Activity } from "@/lib/server/queries/activities";
 import { composeActivityTitle } from "@/lib/utils/composers";
 import Link from "next/link";
-import { FC } from "react";
+import type { FC } from "react";
 import { useActivityContext } from "./ActivityForm.context";
 
 interface Props {
@@ -67,11 +67,23 @@ const ActivityFormLinkedActivitySelector: FC<Props> = ({ activities }) => {
               {activities.map((activity) => (
                 <label key={activity._id}>
                   <ActivitySchedule density="compact">
-                    <input
-                      type="radio"
-                      name="linked"
-                      value={activity._id}
-                      className="self-center"
+                    <div className="peer hidden">
+                      <input
+                        type="radio"
+                        name="linked"
+                        value={activity._id}
+                        className="self-center"
+                      />
+                    </div>
+                    <Icon
+                      name="check-line"
+                      className="self-center mx-2 not-peer-has-checked:hidden not-peer-has-checked:text-stone-300 peer-has-checked:visible"
+                      size="1.6rem"
+                    />
+                    <Icon
+                      name="checkbox-blank-circle-line"
+                      className="self-center mx-2 not-peer-has-checked:visible not-peer-has-checked:text-stone-300 peer-has-checked:hidden"
+                      size="1.6rem"
                     />
                     <ActivityScheduleTime dateTime={activity.startDate} />
                     <ActivityScheduleList>

@@ -2,28 +2,28 @@ import Article, {
     ArticleContent,
     ArticleHeader,
     ArticleHeaderContent,
-    ArticleTitle
+    ArticleTitle,
 } from "@/components/basics/Article/Article";
 import ActivityForm, {
-    ActivityFormState,
-    initialActivityFormState
+    type ActivityFormState,
+    initialActivityFormState,
 } from "@/components/ui/ActivityForm/ActivityForm";
 import { requireCapability } from "@/lib/auth/guards";
 import {
     activityInputSchema,
     createActivityMutation,
-    getActivityGroupByIdentifier
+    getActivityGroupByIdentifier,
 } from "@/lib/server/queries/activities";
 import { redirect } from "next/navigation";
-import { FC } from "react";
+import type { FC } from "react";
 
 const Page: FC<PageProps<"/haegeprekerke/editor/[group]/toevoegen">> = async ({
-  params
+  params,
 }) => {
   const { group: groupAbbr } = await params;
 
   const [groupResponse] = await Promise.all([
-    getActivityGroupByIdentifier(groupAbbr)
+    getActivityGroupByIdentifier(groupAbbr),
   ]);
 
   const createActivity = async (reaction: ActivityFormState) => {
@@ -32,7 +32,7 @@ const Page: FC<PageProps<"/haegeprekerke/editor/[group]/toevoegen">> = async ({
     await requireCapability("leader", "webmaster");
     const input = activityInputSchema.parse({
       ...reaction,
-      type: reaction.type || "default"
+      type: reaction.type || "default",
     });
 
     console.log({ group: reaction.groupId || groupResponse._id });
@@ -40,7 +40,7 @@ const Page: FC<PageProps<"/haegeprekerke/editor/[group]/toevoegen">> = async ({
     try {
       await createActivityMutation({
         ...input,
-        group: reaction.groupId || groupResponse._id
+        group: reaction.groupId || groupResponse._id,
       });
     } catch (error) {
       console.error(error);
@@ -62,7 +62,7 @@ const Page: FC<PageProps<"/haegeprekerke/editor/[group]/toevoegen">> = async ({
           intent="create"
           defaultValue={{
             ...initialActivityFormState,
-            groupId: groupResponse._id ?? null
+            groupId: groupResponse._id ?? null,
           }}
         />
       </ArticleContent>

@@ -14,13 +14,7 @@ import { cn } from "@/lib/utils/composers";
 import type { SelectRootChangeEventDetails } from "@base-ui/react/select";
 import { useDeleteCookie, useSetCookie } from "cookies-next/client";
 import { useRouter } from "next/navigation";
-import {
-    type FC,
-    useOptimistic,
-    useRef,
-    useState,
-    useTransition,
-} from "react";
+import { type FC, useOptimistic, useRef, useState, useTransition } from "react";
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const ALL_GROUPS_LABEL = "Alle takken";
@@ -60,7 +54,8 @@ const StartpageGroupSelect: FC<Props> = ({
     details: SelectRootChangeEventDetails,
   ) => {
     // Base UI calls onValueChange before closing on item press
-    if (!nextOpen && details.reason === "item-press" && keepOpenRef.current) return;
+    if (!nextOpen && details.reason === "item-press" && keepOpenRef.current)
+      return;
     setOpen(nextOpen);
   };
 
@@ -101,6 +96,7 @@ const StartpageGroupSelect: FC<Props> = ({
       onValueChange={handleValueChange}
       open={open}
       onOpenChange={handleOpenChange}
+      multiple={false}
     >
       <SectionTitle asChild>
         <SelectTrigger
@@ -128,7 +124,11 @@ const StartpageGroupSelect: FC<Props> = ({
           {ALL_GROUPS_LABEL}
         </SelectItem>
         {groups.map((group) => (
-          <SelectItem key={group._id} value={group.abbr} pending={isLoading && optimisticAbbr === group.abbr}>
+          <SelectItem
+            key={group._id}
+            value={group.abbr}
+            pending={isLoading && optimisticAbbr === group.abbr}
+          >
             {group.name}
           </SelectItem>
         ))}

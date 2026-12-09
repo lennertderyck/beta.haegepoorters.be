@@ -5,10 +5,10 @@ import {
     SelectContent,
     SelectItem,
     SelectTrigger,
-    SelectValue
+    SelectValue,
 } from "@/components/basics/Select/Select";
 import type { CmsGroup } from "@/lib/server/queries/groups";
-import { FC } from "react";
+import type { FC } from "react";
 import { useActivityContext } from "./ActivityForm.context";
 
 interface Props {
@@ -18,7 +18,7 @@ interface Props {
 
 const ActivityFormGroupSelector: FC<Props> = ({
   activityGroups,
-  defaultValue
+  defaultValue,
 }) => {
   const { group, setGroup } = useActivityContext();
 
