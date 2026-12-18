@@ -1,25 +1,25 @@
 "use client";
 
-import { SectionTitle } from "@/components/basics/Section/Section";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/basics/Select/Select";
-import { STARTPAGE_GROUP_COOKIE } from "@/lib/constants/constants";
-import type { CmsGroup } from "@/lib/server/queries/groups";
-import { cn } from "@/lib/utils/composers";
 import type { SelectRootChangeEventDetails } from "@base-ui/react/select";
 import { useDeleteCookie, useSetCookie } from "cookies-next/client";
 import { useRouter } from "next/navigation";
 import { type FC, useOptimistic, useRef, useState, useTransition } from "react";
+import { SectionTitle } from "@/components/basics/Section/Section";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/basics/Select/Select";
+import { STARTPAGE_GROUP_COOKIE } from "@/lib/constants/constants";
+import type { CmsGroup } from "@/lib/server/queries/groups";
+import { cn } from "@/lib/utils/composers";
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const ALL_GROUPS_LABEL = "Alle takken";
 // Keep the loading state up for at least one shimmer sweep, so it's clearly visible
-const MIN_LOADING_MS = 2000;
+const MIN_LOADING_MS = 0;
 
 interface Props {
   groups: Pick<CmsGroup, "_id" | "name" | "abbr">[];
@@ -80,10 +80,7 @@ const StartpageGroupSelect: FC<Props> = ({
 
     startTransition(async () => {
       setOptimisticAbbr(abbr);
-      await Promise.all([
-        router.refresh(),
-        new Promise<void>((resolve) => setTimeout(resolve, MIN_LOADING_MS)),
-      ]);
+      router.refresh(),
       keepOpenRef.current = false;
       setSettlingFromAbbr(undefined);
       setOpen(false);
