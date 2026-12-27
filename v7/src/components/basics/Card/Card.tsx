@@ -1,30 +1,30 @@
-import { cn } from "@/lib/utils/composers";
 import { Slot } from "@radix-ui/react-slot";
-import { cva, VariantProps } from "class-variance-authority";
-import { Children, ComponentProps, FC } from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { Children, type ComponentProps, type FC } from "react";
+import { cn } from "@/lib/utils/composers";
 
 const cardsGroupVariants = cva(
   [
     "@container/cards-group",
     "grid grid-cols-12 w-full",
     "**:data-[slot=card]:h-full",
-    ""
+    "",
   ],
   {
     variants: {
       variant: {
         list: "",
-        grid: ""
+        grid: "",
       },
       density: {
-        compact: "gap-x-4 -my-4",
-        default: "gap-x-6 -my-6"
-      }
+        compact: "gap-x-4",
+        default: "gap-x-6",
+      },
     },
     defaultVariants: {
-      density: "default"
-    }
-  }
+      density: "default",
+    },
+  },
 );
 
 const cardFigureVariants = cva(
@@ -34,13 +34,13 @@ const cardFigureVariants = cva(
       density: {
         hugge: "h-60",
         large: "h-50",
-        compact: "h-40"
-      }
+        compact: "h-40",
+      },
     },
     defaultVariants: {
-      density: "compact"
-    }
-  }
+      density: "compact",
+    },
+  },
 );
 
 export const CardFigure: FC<
@@ -72,6 +72,7 @@ export const CardsGroup: FC<
       {asChild
         ? children
         : Children.toArray(children).map((child, childIndex) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: There is no way to generate a unique key for each child other than using the index in this context, as the children could be arbitrary React nodes without inherent unique identifiers.
             <CardsGroupItem key={childIndex} data-slot="card-wrapper">
               {child}
             </CardsGroupItem>
@@ -92,7 +93,7 @@ export const CardsGroupItem: FC<ComponentProps<"li">> = ({
       data-slot="cards-group-item"
       className={cn(
         "col-span-12 @2xl/cards-group:col-span-6 @3xl/cards-group:col-span-4 in-data-[density=compact]:@3xl/cards-group:col-span-3",
-        className
+        className,
       )}
       {...otherProps}
     />
@@ -103,30 +104,30 @@ const cardVariants = cva("", {
   variants: {
     density: {
       default: "",
-      compact: ""
+      compact: "",
     },
     variant: {
       inline: "",
-      default: "border-b-2 border-neutral-100"
+      default: "border-b-2 border-neutral-100",
     },
-    intent: {}
+    intent: {},
   },
   defaultVariants: {
     density: "default",
-    variant: "default"
+    variant: "default",
   },
   compoundVariants: [
     {
       density: "default",
       variant: "default",
-      className: "**:data-[slot=card-content]:py-6"
+      className: "**:data-[slot=card-content]:py-6",
     },
     {
       density: "compact",
       variant: "default",
-      className: "**:data-[slot=card-content]:py-4"
-    }
-  ]
+      className: "**:data-[slot=card-content]:py-4",
+    },
+  ],
 });
 
 /**
@@ -190,8 +191,24 @@ export const CardTitle: FC<ComponentProps<"h4">> = ({
       className={cn(
         "text-xl in-data-[density=compact]:text-lg leading-6",
         "font-semibold has-[+*]:mb-1",
-        className
+        className,
       )}
+      {...otherProps}
+    />
+  );
+};
+
+export const CardEyebrow: FC<ComponentProps<"p"> & { asChild?: boolean }> = ({
+  asChild,
+  className,
+  ...otherProps
+}) => {
+  const Comp = asChild ? Slot : "p";
+
+  return (
+    <Comp
+      data-slot="card-eyebrow"
+      className={cn("[&+*]:mt-1", className)}
       {...otherProps}
     />
   );

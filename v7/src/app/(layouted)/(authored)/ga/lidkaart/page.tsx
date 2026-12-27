@@ -1,18 +1,18 @@
+import type { FC } from "react";
 import Article, {
-    ArticleContent,
-    ArticleDescription,
-    ArticleHeader,
-    ArticleHeaderContent,
-    ArticleTitle
+  ArticleContent,
+  ArticleDescription,
+  ArticleHeader,
+  ArticleHeaderContent,
+  ArticleTitle,
 } from "@/components/basics/Article/Article";
 import Notice from "@/components/basics/Notice/Notice";
 import MembershipCard from "@/components/ui/MembershipCard/MembershipCard";
 import Feature from "@/lib/modules/Feature/Feature";
 import { getMembershipLocal } from "@/lib/server/actions/membership";
 import { getPersonMembershipFromProfileQuery } from "@/lib/server/queries/person";
-import { FC } from "react";
 
-interface Props {}
+type Props = {};
 
 const Page: FC<Props> = async () => {
   const isMembershipCardFeatureEnabled = await Feature.get("membership-card");

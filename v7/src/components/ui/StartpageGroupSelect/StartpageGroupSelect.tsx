@@ -19,7 +19,6 @@ import { cn } from "@/lib/utils/composers";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const ALL_GROUPS_LABEL = "Alle takken";
 // Keep the loading state up for at least one shimmer sweep, so it's clearly visible
-const MIN_LOADING_MS = 0;
 
 interface Props {
   groups: Pick<CmsGroup, "_id" | "name" | "abbr">[];
@@ -54,9 +53,9 @@ const StartpageGroupSelect: FC<Props> = ({
     details: SelectRootChangeEventDetails,
   ) => {
     // Base UI calls onValueChange before closing on item press
-    if (!nextOpen && details.reason === "item-press" && keepOpenRef.current)
-      return;
-    setOpen(nextOpen);
+    if (nextOpen || details.reason !== "item-press" || !keepOpenRef.current){
+      setOpen(nextOpen)
+    };
   };
 
   const handleValueChange = (abbr: string | null) => {
@@ -80,7 +79,7 @@ const StartpageGroupSelect: FC<Props> = ({
 
     startTransition(async () => {
       setOptimisticAbbr(abbr);
-      router.refresh(),
+      router.refresh();
       keepOpenRef.current = false;
       setSettlingFromAbbr(undefined);
       setOpen(false);
