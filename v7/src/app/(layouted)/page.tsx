@@ -1,71 +1,69 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import Link from "next/link";
+import type { FC } from "react";
 import Article, { ArticleContent } from "@/components/basics/Article/Article";
 import {
-    BoundaryBlock,
-    BoundaryInline
+  BoundaryBlock,
+  BoundaryInline,
 } from "@/components/basics/Boundary/Boundary";
 import Button from "@/components/basics/Button/Button";
 import Card, {
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardsGroup,
-    CardTitle
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardsGroup,
+  CardTitle,
 } from "@/components/basics/Card/Card";
 import {
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleTrigger
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
 } from "@/components/basics/Collapsible/Collapsible";
 import Icon from "@/components/basics/Icon/Icon";
+import Notice from "@/components/basics/Notice/Notice";
 import {
-    Section,
-    SectionHeader,
-    SectionTitle
+  Section,
+  SectionHeader,
+  SectionTitle,
 } from "@/components/basics/Section/Section";
 import ActivitySchedule, {
-    ActivityScheduleItem,
-    ActivityScheduleItemLabel,
-    ActivityScheduleItemTitle,
-    ActivityScheduleList,
-    ActivityScheduleTime
+  ActivityScheduleItem,
+  ActivityScheduleItemLabel,
+  ActivityScheduleItemTitle,
+  ActivityScheduleList,
+  ActivityScheduleTime,
 } from "@/components/elements/ActivitySchedule/ActivitySchedule";
-import Notice from "@/components/basics/Notice/Notice";
 import ActivitiesTimeline, {
-    ActivitiesTimelineItem
+  ActivitiesTimelineItem,
 } from "@/components/ui/ActivitiesTimeline/ActivitiesTimeline";
 import StartpageGroupSelect from "@/components/ui/StartpageGroupSelect/StartpageGroupSelect";
 import StartpageHero from "@/components/ui/StartpageHero/StartpageHero";
 import TrooperProgressBanner from "@/components/ui/TrooperProgressBanner/TrooperProgressBanner";
 import {
-    ACTIVITY_TYPES,
-    STARTPAGE_GROUP_COOKIE
+  ACTIVITY_TYPES,
+  STARTPAGE_GROUP_COOKIE,
 } from "@/lib/constants/constants";
 import { SEO, STARTPAGE_ADDITIONAL_INFO_CARDS } from "@/lib/constants/static";
 import Feature from "@/lib/modules/Feature/Feature";
 import {
-    getActivitiesPreviewForNextWeekGroupedByDate,
-    getActivityGroups,
-    getUpcomingActivitiesForGroupByAbbr
+  getActivitiesPreviewForNextWeekGroupedByDate,
+  getActivityGroups,
+  getUpcomingActivitiesForGroupByAbbr,
 } from "@/lib/server/queries/activities";
 import { getStoryblokHighlightedPostsQuery } from "@/lib/server/queries/posts";
 import { cn, composeActivityTitle } from "@/lib/utils/composers";
-import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import Link from "next/link";
-import { FC } from "react";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/" }
+  alternates: { canonical: "/" },
 };
 
 const TEST = false;
 
 const GROUP_TIMELINE_MAX_ITEMS = 3;
 
-interface Props {}
-
-const Page: FC<Props> = async () => {
+const Page: FC<PageProps<"/">> = async () => {
   const cookieStore = await cookies();
   const activityGroups = await getActivityGroups();
 
@@ -80,7 +78,7 @@ const Page: FC<Props> = async () => {
   const activitiesForSelectedGroup = selectedGroup
     ? ((await getUpcomingActivitiesForGroupByAbbr(
         selectedGroup.abbr,
-        GROUP_TIMELINE_MAX_ITEMS
+        GROUP_TIMELINE_MAX_ITEMS,
       )) ?? [])
     : null;
 
@@ -91,7 +89,7 @@ const Page: FC<Props> = async () => {
 
   if (TEST)
     throw new Error(
-      "KV STORE use https://www.cloudflare.com/products/kv/; Page transitions;"
+      "KV STORE use https://www.cloudflare.com/products/kv/; Page transitions;",
     );
 
   return (
@@ -150,22 +148,17 @@ const Page: FC<Props> = async () => {
                           />
                           <ActivityScheduleList>
                             {dateGroup.items.map((groupedActivity) => {
-                              const activityTypeDescriptor =
-                                ACTIVITY_TYPES.find(
-                                  (type) =>
-                                    type.name === groupedActivity.activity.type
-                                )?.descriptor;
+                              const activityTypeDescriptor = ACTIVITY_TYPES.find(
+                                (type) =>
+                                  type.name === groupedActivity.activity.type,
+                              )?.descriptor;
 
-                              const activityTitle = String(
-                                  groupedActivity.activity.title
-                                ).trim(),
+                              const activityTitle = String(groupedActivity.activity.title).trim(),
                                 isActivityTitleEmpty =
                                   activityTitle.length === 0 &&
                                   activityTypeDescriptor === null;
 
-                              const activityDescription = String(
-                                  groupedActivity.activity.body
-                                ).trim(),
+                              const activityDescription = String(groupedActivity.activity.body).trim(),
                                 isActivityDescriptionEmpty =
                                   activityDescription.length === 0;
 
@@ -176,7 +169,10 @@ const Page: FC<Props> = async () => {
                                 >
                                   <ActivityScheduleItem>
                                     <CollapsibleTrigger asChild>
-                                      <button className="text-left cursor-pointer w-full">
+                                      <button
+                                        type="button"
+                                        className="text-left cursor-pointer w-full"
+                                      >
                                         <ActivityScheduleItemLabel>
                                           {groupedActivity.group.name}
                                         </ActivityScheduleItemLabel>
@@ -184,11 +180,11 @@ const Page: FC<Props> = async () => {
                                           className={cn({
                                             ["text-neutral-400"]:
                                               activityTypeDescriptor === null &&
-                                              isActivityTitleEmpty
+                                              isActivityTitleEmpty,
                                           })}
                                         >
                                           {composeActivityTitle(
-                                            groupedActivity.activity
+                                            groupedActivity.activity,
                                           )}
                                         </ActivityScheduleItemTitle>
                                       </button>
@@ -208,8 +204,8 @@ const Page: FC<Props> = async () => {
                                           href={{
                                             pathname: `/haegeprekerke/${groupedActivity.group.abbr}`,
                                             query: {
-                                              datum: dateGroup.dateGroup
-                                            }
+                                              datum: dateGroup.dateGroup,
+                                            },
                                           }}
                                         >
                                           Meer lezen
@@ -275,7 +271,7 @@ const Page: FC<Props> = async () => {
             <CardsGroup density="compact">
               {STARTPAGE_ADDITIONAL_INFO_CARDS.map((cardInfo) => {
                 return (
-                  <Card>
+                  <Card key={cardInfo.title}>
                     <CardContent>
                       <CardHeader>
                         <CardTitle>{cardInfo.title}</CardTitle>

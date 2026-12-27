@@ -1,16 +1,16 @@
+import Image from "next/image";
+import type { ComponentProps, FC } from "react";
 import SigninButton from "@/app/(layouted)/(authentication)/auth/signin/SigninButton";
 import { LOGO_GROEPSADMINISTRATIE } from "@/assets";
 import Button from "@/components/basics/Button/Button";
 import Dialog, {
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/basics/Dialog/Dialog";
 import Icon from "@/components/basics/Icon/Icon";
-import Image from "next/image";
-import { ComponentProps, FC } from "react";
 
 interface Props extends ComponentProps<typeof DialogTrigger> {
   memberName: string | null;
@@ -36,16 +36,20 @@ const AuthenticationSigninDialogButton: FC<Props> = ({
             height={100}
           />
           <div>
-            <DialogTitle className="text-xl leading-5 text-center mb-2">
-              Aanmelden bij de groepsadministratie
+            <DialogTitle className="leading-8 text-center mb-2">
+              Aanmelden bij Scouts en Gidsen Vlaanderen
             </DialogTitle>
             <DialogDescription className="text-md text-center">
-              Voor leden en ouders
+              Meld je als lid, ouder of leiding aan met de Groepsadministratie
+              Vlaanderen
             </DialogDescription>
           </div>
         </DialogHeader>
         <SigninButton provider="keycloak">
-          <button className="bg-neutral-50 flex items-center justify-center gap-2 p-4 rounded-lg w-full text-center font-semibold text-shadow-neutral-800 cursor-pointer">
+          <button
+            type="button"
+            className="bg-neutral-50 flex items-center justify-center gap-2 p-4 rounded-lg w-full text-center font-semibold text-shadow-neutral-800 cursor-pointer"
+          >
             <span className="visible in-data-[pending=true]:hidden">
               Doorgaan als lid of ouder
             </span>
